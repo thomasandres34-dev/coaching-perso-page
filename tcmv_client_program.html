@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>TCMV · Mon programme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   TCMV — PAGE PROGRAMME CLIENT  ·  Web Embed Glide
+   ---------------------------------------------------------------------
+   ▼▼▼  TOUT SE PILOTE DANS LE BLOC CONFIG (en bas, dans <script>)  ▼▼▼
+   Tu changes le client, la semaine, les séances, les KPI, les RDV.
+   ===================================================================== */
+:root{
+  --bg:#000000;
+  --surface:#0E0E11;
+  --surface-2:#16161A;
+  --line:rgba(255,255,255,0.09);
+  --line-strong:rgba(255,255,255,0.16);
+  --text:#FFFFFF;
+  --muted:#8B8B92;
+  --muted-2:#5C5C63;
+  --accent:#3FD071;       /* vert : actif / fait / positif */
+  --accent-dim:rgba(63,208,113,0.14);
+  --alert:#FF4D3D;        /* rouge : label PB / KPI (rare) */
+  --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:"Hanken Grotesk",system-ui,sans-serif}
+body{max-width:480px;margin:0 auto;padding:18px 16px 48px;min-height:100vh}
+.mono{font-family:"DM Mono",monospace}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{width:34px;height:34px}
+.logo .who{line-height:1.1}
+.logo .who .lbl{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.logo .who .nm{font-size:19px;font-weight:800;letter-spacing:-0.3px}
+.weekpill{font-family:"DM Mono",monospace;font-size:11px;letter-spacing:0.5px;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:8px 12px;white-space:nowrap}
+.weekpill b{color:var(--accent);font-weight:500}
+
+/* ---------- day strip ---------- */
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:26px}
+.day{background:transparent;border:1px solid var(--line);border-radius:14px;padding:9px 0;text-align:center;cursor:pointer;transition:.18s}
+.day .d{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:0.5px;color:var(--muted);text-transform:uppercase}
+.day .n{font-size:17px;font-weight:800;margin-top:2px}
+.day .dot{width:5px;height:5px;border-radius:50%;margin:4px auto 0;background:transparent}
+.day.has .dot{background:var(--muted-2)}
+.day.sel{background:var(--text);border-color:var(--text)}
+.day.sel .d,.day.sel .n{color:#000}
+.day.sel .dot{background:#000}
+.day.today.sel{background:var(--accent);border-color:var(--accent)}
+.day.today.sel .d,.day.today.sel .n,.day.today.sel .dot{color:#04140a}
+.day.done .dot{background:var(--accent)}
+
+/* ---------- section heading ---------- */
+.sec{margin:30px 0 14px;display:flex;align-items:baseline;justify-content:space-between}
+.sec h2{font-size:13px;font-family:"DM Mono",monospace;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.sec .meta{font-size:12px;color:var(--muted-2);font-family:"DM Mono",monospace}
+
+/* ---------- session card ---------- */
+.session{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.session .head{padding:18px 18px 0}
+.tag{display:inline-block;font-family:"DM Mono",monospace;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:5px 9px;border-radius:7px;border:1px solid var(--line-strong);color:var(--text)}
+.tag.rest{color:var(--muted);border-color:var(--line)}
+.session h3{font-size:25px;font-weight:900;letter-spacing:-0.5px;margin:12px 0 2px}
+.session .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.progress{height:5px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:0 18px}
+.progress span{display:block;height:100%;background:var(--accent);width:0;transition:.4s}
+.ex-list{padding:8px 8px 10px}
+.ex{display:flex;align-items:center;gap:13px;padding:13px 10px;border-radius:12px;cursor:pointer;transition:.15s}
+.ex:active{background:var(--surface-2)}
+.check{flex:none;width:24px;height:24px;border-radius:50%;border:1.8px solid var(--line-strong);display:flex;align-items:center;justify-content:center;transition:.18s}
+.check svg{width:13px;height:13px;opacity:0;transition:.18s}
+.ex.on .check{background:var(--accent);border-color:var(--accent)}
+.ex.on .check svg{opacity:1}
+.ex .info{flex:1;min-width:0}
+.ex .nm{font-size:15px;font-weight:700;transition:.18s}
+.ex.on .nm{color:var(--muted);text-decoration:line-through}
+.ex .scheme{font-family:"DM Mono",monospace;font-size:12px;color:var(--muted)}
+.ex .load{font-family:"DM Mono",monospace;font-size:13px;font-weight:500;color:var(--text);white-space:nowrap}
+.ex.on .load{color:var(--muted)}
+.done-banner{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;color:var(--accent);font-weight:700;font-size:14px;border-top:1px solid var(--line)}
+.rest-body{padding:6px 18px 22px;color:var(--muted);font-size:14px;line-height:1.55}
+
+/* ---------- week plan ---------- */
+.week{display:flex;flex-direction:column;gap:8px}
+.wrow{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px 15px;cursor:pointer;transition:.15s}
+.wrow:active{background:var(--surface-2)}
+.wrow.is-today{border-color:var(--accent)}
+.wrow .wd{font-family:"DM Mono",monospace;font-size:12px;color:var(--muted);width:64px;flex:none}
+.wrow .wt{flex:1;font-size:15px;font-weight:700}
+.wrow .wtag{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 7px}
+.wrow.wdone .wtag{color:var(--accent);border-color:var(--accent-dim)}
+.wrow.wdone .wt{color:var(--muted)}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.kpi .klbl{font-family:"DM Mono",monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.kpi .pb{color:var(--alert)}
+.kpi .kname{font-size:15px;font-weight:800;margin:8px 0 14px}
+.kpi .kbottom{display:flex;align-items:flex-end;justify-content:space-between}
+.kpi .kval{font-size:23px;font-weight:900;letter-spacing:-0.5px}
+.kpi .kmetric{font-family:"DM Mono",monospace;font-size:11px;color:var(--muted)}
+.kpi .kdelta{font-family:"DM Mono",monospace;font-size:13px;font-weight:500;color:var(--accent)}
+.kpi .kdelta.neg{color:var(--accent)}
+
+/* ---------- RDV ---------- */
+.rdv{display:flex;flex-direction:column;gap:10px}
+.appt{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 16px 18px;position:relative;overflow:hidden}
+.appt.next{border-color:var(--accent)}
+.appt.next::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent)}
+.appt .when{display:flex;align-items:center;gap:8px;font-family:"DM Mono",monospace;font-size:12px;color:var(--muted);margin-bottom:7px}
+.appt .when .pin{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent-dim);border-radius:6px;padding:2px 7px}
+.appt .type{font-size:16px;font-weight:800;letter-spacing:-0.2px}
+.appt .topic{font-size:13px;color:var(--muted);margin-top:2px}
+.appt .act{margin-top:13px}
+.btn{display:inline-flex;align-items:center;gap:8px;width:100%;justify-content:center;font-family:"Hanken Grotesk";font-size:14px;font-weight:800;padding:12px;border-radius:12px;border:none;cursor:pointer;text-decoration:none}
+.btn.join{background:var(--accent);color:#04140a}
+.btn.join:active{filter:brightness(.92)}
+.appt.done{opacity:.72}
+.status-done{display:flex;align-items:center;gap:7px;font-family:"DM Mono",monospace;font-size:12px;color:var(--accent);margin-top:11px}
+.btn.ghost{background:transparent;border:1px solid var(--line-strong);color:var(--text);margin-top:9px}
+
+.foot{margin-top:34px;text-align:center;font-family:"DM Mono",monospace;font-size:10px;letter-spacing:1px;color:var(--muted-2);text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="logo">
+    <svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M7 40V13l9 7 8-9 8 9 9-7v27"/>
+      <path d="M16 20v20M32 20v20" stroke-width="2.4" opacity="0.5"/>
+    </svg>
+    <div class="who">
+      <div class="lbl">Ton programme</div>
+      <div class="nm" id="clientName">Client</div>
+    </div>
+  </div>
+  <div class="weekpill" id="weekPill">Semaine <b>—</b></div>
+</div>
+
+<div class="strip" id="strip"></div>
+
+<div class="sec"><h2>Séance du jour</h2><span class="meta" id="sessionDate"></span></div>
+<div id="sessionMount"></div>
+
+<div class="sec"><h2>Ta semaine</h2><span class="meta" id="weekProgress"></span></div>
+<div class="week" id="weekMount"></div>
+
+<div class="sec"><h2>Ta progression</h2></div>
+<div class="kpis" id="kpiMount"></div>
+
+<div class="sec"><h2>Tes rendez-vous</h2></div>
+<div class="rdv" id="rdvMount"></div>
+
+<div class="foot">TCMV — Système · Exigence · Humanité</div>
+
+<script>
+/* =====================================================================
+   ███  CONFIG  ███   ←  C'EST ICI QUE TU REMPLIS TOUT, PAR CLIENT
+   ---------------------------------------------------------------------
+   - client        : prénom affiché (override possible via ?name=Julien)
+   - week          : numéro / total / phase
+   - todayKey      : la clé du jour à mettre en vert ('lun'..'dim')
+   - selectedKey   : jour ouvert par défaut (souvent = todayKey)
+   - days[]        : 7 jours. type = tag affiché. rest:true = jour repos.
+                     exercises[] : {name, scheme, load}
+                     done:true = séance déjà validée
+   - kpis[]        : {label, name, value, metric, delta, pb}
+   - appointments[]: {date, time, type, topic, status:'upcoming'|'done', link}
+   ===================================================================== */
+const CONFIG = {
+  client: "Julien",
+  week: { current: 3, total: 12, phase: "Reset" },
+  todayKey: "jeu",
+  selectedKey: "jeu",
+  days: [
+    { key:"lun", d:"Lun", n:"22", type:"Force", title:"Bas du corps", done:true,
+      exercises:[
+        {name:"Back squat", scheme:"4 × 5", load:"80 kg"},
+        {name:"Fentes marchées", scheme:"3 × 12", load:"2 × 16 kg"},
+        {name:"Hip thrust", scheme:"3 × 10", load:"60 kg"},
+        {name:"Gainage", scheme:"3 × 45 s", load:"—"}
+      ]},
+    { key:"mar", d:"Mar", n:"23", type:"Endurance", title:"Sortie course", done:true,
+      exercises:[
+        {name:"Échauffement", scheme:"10 min", load:"Z2"},
+        {name:"Fractionné", scheme:"6 × 400 m", load:"R 1:30"},
+        {name:"Retour au calme", scheme:"8 min", load:"Z1"}
+      ]},
+    { key:"mer", d:"Mer", n:"24", type:"Repos", title:"Récupération", rest:true,
+      restNote:"Jour off. Marche 30 min, mobilité, sommeil prioritaire. On régule le système nerveux — la récup fait partie du programme, pas à côté." },
+    { key:"jeu", d:"Jeu", n:"25", type:"Force", title:"Haut du corps", done:false,
+      exercises:[
+        {name:"Développé couché", scheme:"4 × 6", load:"70 kg"},
+        {name:"Tractions", scheme:"4 × 8", load:"poids du corps"},
+        {name:"Développé militaire", scheme:"3 × 8", load:"40 kg"},
+        {name:"Rowing haltère", scheme:"3 × 10", load:"2 × 22 kg"},
+        {name:"Curl + extensions", scheme:"3 × 12", load:"superset"}
+      ]},
+    { key:"ven", d:"Ven", n:"26", type:"Hybride", title:"WOD", done:false,
+      exercises:[
+        {name:"AMRAP 18 min", scheme:"—", load:"—"},
+        {name:"Wall balls", scheme:"15 reps", load:"9 kg"},
+        {name:"Box jumps", scheme:"12 reps", load:"60 cm"},
+        {name:"Cal row", scheme:"15 cal", load:"—"}
+      ]},
+    { key:"sam", d:"Sam", n:"27", type:"Endurance", title:"Sortie longue", done:false,
+      exercises:[
+        {name:"Course continue", scheme:"40 min", load:"Z2"},
+        {name:"Étirements", scheme:"10 min", load:"—"}
+      ]},
+    { key:"dim", d:"Dim", n:"28", type:"Repos", title:"Récupération", rest:true,
+      restNote:"Repos complet. Prépare ta semaine, check-in du dimanche soir si prévu." }
+  ],
+  kpis: [
+    { label:"Bench press", name:"1 rep max", value:"130 kg", metric:"vs bloc 1", delta:"+8.3%", pb:true },
+    { label:"5 km",        name:"Meilleur temps", value:"24:10", metric:"vs bloc 1", delta:"-0:45", pb:false },
+    { label:"Poids",       name:"Composition", value:"-3,4 kg", metric:"depuis le début", delta:"on track", pb:false },
+    { label:"Assiduité",   name:"Séances faites", value:"14/16", metric:"ce bloc", delta:"88%", pb:false }
+  ],
+  appointments: [
+    { date:"Jeu 25 sept", time:"18:00", type:"Appel 1 · Transmission", topic:"Système nerveux : saturé vs calme", status:"upcoming", link:"https://meet.google.com/xxx-xxx-xxx" },
+    { date:"Lun 29 sept", time:"18:00", type:"Appel 2 · Intégration", topic:"On débriefe ta semaine", status:"upcoming", link:"https://meet.google.com/xxx-xxx-xxx" },
+    { date:"Lun 22 sept", time:"18:00", type:"Appel 2 · Intégration", topic:"Le cadre de vie", status:"done", link:"" },
+    { date:"Jeu 18 sept", time:"18:00", type:"Appel 1 · Transmission", topic:"La traversée du désert", status:"done", link:"" }
+  ]
+};
+
+/* ---------- persistance (localStorage + fallback mémoire) ---------- */
+const mem = {};
+const store = {
+  key:"tcmv_"+CONFIG.client.toLowerCase()+"_w"+CONFIG.week.current,
+  get(){ try{ return JSON.parse(localStorage.getItem(this.key))||{}; }catch(e){ return mem[this.key]||{}; } },
+  set(o){ try{ localStorage.setItem(this.key, JSON.stringify(o)); }catch(e){ mem[this.key]=o; } }
+};
+let state = store.get();
+
+/* ---------- helpers ---------- */
+const $ = (s,el=document)=>el.querySelector(s);
+const params = new URLSearchParams(location.search);
+const clientName = params.get("name") || CONFIG.client;
+let selected = CONFIG.selectedKey;
+
+function isDone(dayKey){
+  if(state[dayKey] && typeof state[dayKey].sessionDone === "boolean") return state[dayKey].sessionDone;
+  const day = CONFIG.days.find(d=>d.key===dayKey);
+  return !!(day && day.done);
+}
+function exState(dayKey){
+  return (state[dayKey] && state[dayKey].ex) || {};
+}
+
+/* ---------- header ---------- */
+$("#clientName").textContent = clientName;
+$("#weekPill").innerHTML = "Semaine <b>"+CONFIG.week.current+"/"+CONFIG.week.total+"</b> · "+CONFIG.week.phase;
+
+/* ---------- day strip ---------- */
+function renderStrip(){
+  const strip = $("#strip"); strip.innerHTML = "";
+  CONFIG.days.forEach(day=>{
+    const el = document.createElement("div");
+    el.className = "day"+(day.rest?"":" has")
+      +(day.key===selected?" sel":"")
+      +(day.key===CONFIG.todayKey?" today":"")
+      +(isDone(day.key)?" done":"");
+    el.innerHTML = '<div class="d">'+day.d+'</div><div class="n">'+day.n+'</div><div class="dot"></div>';
+    el.onclick = ()=>{ selected = day.key; renderStrip(); renderSession(); };
+    strip.appendChild(el);
+  });
+}
+
+/* ---------- session du jour ---------- */
+function renderSession(){
+  const day = CONFIG.days.find(d=>d.key===selected);
+  $("#sessionDate").textContent = day.d+" "+day.n;
+  const mount = $("#sessionMount");
+
+  if(day.rest){
+    mount.innerHTML =
+      '<div class="session"><div class="head">'
+      +'<span class="tag rest">Repos</span>'
+      +'<h3>'+day.title+'</h3></div>'
+      +'<div class="rest-body">'+(day.restNote||"Jour de récupération.")+'</div></div>';
+    return;
+  }
+
+  const exs = day.exercises||[];
+  const saved = exState(selected);
+  let doneCount = 0;
+  let rows = exs.map((ex,i)=>{
+    const on = saved[i] ?? false; if(on) doneCount++;
+    return '<div class="ex'+(on?" on":"")+'" data-i="'+i+'">'
+      +'<div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#04140a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></div>'
+      +'<div class="info"><div class="nm">'+ex.name+'</div><div class="scheme">'+ex.scheme+'</div></div>'
+      +'<div class="load">'+ex.load+'</div></div>';
+  }).join("");
+
+  const pct = exs.length? Math.round(doneCount/exs.length*100):0;
+  const allDone = exs.length>0 && doneCount===exs.length;
+
+  mount.innerHTML =
+    '<div class="session"><div class="head">'
+    +'<span class="tag">'+day.type+'</span>'
+    +'<h3>'+day.title+'</h3>'
+    +'<div class="sub">'+exs.length+' exercices · '+doneCount+' faits</div></div>'
+    +'<div class="progress"><span style="width:'+pct+'%"></span></div>'
+    +'<div class="ex-list">'+rows+'</div>'
+    +(allDone?'<div class="done-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Séance terminée 🔥</div>':"")
+    +'</div>';
+
+  mount.querySelectorAll(".ex").forEach(row=>{
+    row.onclick = ()=>{
+      const i = +row.dataset.i;
+      if(!state[selected]) state[selected] = {ex:{}};
+      if(!state[selected].ex) state[selected].ex = {};
+      state[selected].ex[i] = !state[selected].ex[i];
+      const allEx = (day.exercises||[]);
+      const cnt = allEx.filter((_,k)=>state[selected].ex[k]).length;
+      state[selected].sessionDone = (cnt===allEx.length);
+      store.set(state);
+      renderSession(); renderStrip(); renderWeek();
+    };
+  });
+}
+
+/* ---------- semaine ---------- */
+function renderWeek(){
+  const mount = $("#weekMount"); mount.innerHTML="";
+  let totalSessions=0, doneSessions=0;
+  CONFIG.days.forEach(day=>{
+    if(!day.rest){ totalSessions++; if(isDone(day.key)) doneSessions++; }
+    const el = document.createElement("div");
+    el.className="wrow"+(day.key===CONFIG.todayKey?" is-today":"")+(!day.rest&&isDone(day.key)?" wdone":"");
+    el.innerHTML='<div class="wd">'+day.d+' '+day.n+'</div>'
+      +'<div class="wt">'+day.title+'</div>'
+      +'<div class="wtag">'+day.type+'</div>';
+    el.onclick=()=>{ selected=day.key; renderStrip(); renderSession(); window.scrollTo({top:0,behavior:"smooth"}); };
+    mount.appendChild(el);
+  });
+  $("#weekProgress").textContent = doneSessions+"/"+totalSessions+" séances";
+}
+
+/* ---------- KPI ---------- */
+function renderKpis(){
+  const mount = $("#kpiMount");
+  mount.innerHTML = CONFIG.kpis.map(k=>
+    '<div class="kpi">'
+    +'<div class="klbl'+(k.pb?' pb':'')+'">'+(k.pb?'★ PB · ':'')+k.label+'</div>'
+    +'<div class="kname">'+k.name+'</div>'
+    +'<div class="kbottom"><div><div class="kval">'+k.value+'</div>'
+    +'<div class="kmetric">'+k.metric+'</div></div>'
+    +'<div class="kdelta">'+k.delta+'</div></div>'
+    +'</div>'
+  ).join("");
+}
+
+/* ---------- RDV ---------- */
+function renderRdv(){
+  const mount = $("#rdvMount");
+  const upcoming = CONFIG.appointments.filter(a=>a.status==="upcoming");
+  const done = CONFIG.appointments.filter(a=>a.status==="done");
+  let html="";
+  upcoming.forEach((a,idx)=>{
+    const isNext = idx===0;
+    html+='<div class="appt'+(isNext?' next':'')+'">'
+      +'<div class="when">'+(isNext?'<span class="pin">Prochain</span>':'')+a.date+' · '+a.time+'</div>'
+      +'<div class="type">'+a.type+'</div>'
+      +'<div class="topic">'+a.topic+'</div>'
+      +'<div class="act"><a class="btn '+(isNext?'join':'ghost')+'" href="'+(a.link||'#')+'" target="_blank" rel="noopener">'
+      +(isNext?'Rejoindre l\'appel':'Voir le lien')+'</a></div>'
+      +'</div>';
+  });
+  done.forEach(a=>{
+    html+='<div class="appt done">'
+      +'<div class="when">'+a.date+' · '+a.time+'</div>'
+      +'<div class="type">'+a.type+'</div>'
+      +'<div class="topic">'+a.topic+'</div>'
+      +'<div class="status-done"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Fait</div>'
+      +'</div>';
+  });
+  mount.innerHTML = html || '<div class="appt"><div class="topic">Aucun rendez-vous programmé pour l\'instant.</div></div>';
+}
+
+renderStrip(); renderSession(); renderWeek(); renderKpis(); renderRdv();
+</script>
+</body>
+</html>
